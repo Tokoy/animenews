@@ -3,7 +3,7 @@
 // all pages through the use of the <BaseHead /> component.
 import "../styles/global.css";
 const { image = "/preview.png", frontmatter } = Astro.props;
-import { SITE_URL, SITE_TITLE, SITE_LANG, SITE_AUTHOR } from "../consts";
+import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION, SITE_LANG, SITE_AUTHOR } from "../consts";
 const { pathname } = Astro.url;
 
 const title = frontmatter
@@ -30,6 +30,44 @@ const isoNow = date.toISOString();
 />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta name="generator" content={Astro.generator} />
+
+<!-- Canonical URL -->
+<link rel="canonical" href={`${SITE_URL}${pathname}`} />
+
+<!-- JSON-LD 结构化数据：文章页 NewsArticle，其他页 WebSite -->
+{
+  frontmatter && (
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      headline: frontmatter.title,
+      description: description,
+      image: [cover],
+      datePublished: frontmatter.pubDate,
+      dateModified: frontmatter.pubDate,
+      author: { "@type": "Person", name: author },
+      publisher: {
+        "@type": "Organization",
+        name: SITE_TITLE,
+        logo: { "@type": "ImageObject", url: `${SITE_URL}/preview.png` }
+      },
+      mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}${pathname}` },
+      inLanguage: SITE_LANG
+    })} />
+  )
+}
+{
+  !frontmatter && (
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE_TITLE,
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+      inLanguage: SITE_LANG
+    })} />
+  )
+}
 
 
 <!-- Primary Meta Tags -->

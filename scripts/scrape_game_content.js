@@ -75,7 +75,14 @@ async function scrapeArticleContent(item) {
       // 缩略图换大图
       src = src.replace(/\/TN\//, '/SS/');
       $(el).attr('src', src);
-      $(el).removeAttr('onclick').removeAttr('loading').removeAttr('width').removeAttr('height').removeAttr('class').removeAttr('data-img-info');
+      // 从 data-img-info 提取原始宽高（减少 CLS 布局偏移），如 "512x288,2"
+      const imgInfo = ($(el).attr('data-img-info') || '').split(',')[0];
+      const dims = imgInfo.split('x').map(Number);
+      if (dims.length === 2 && dims[0] > 0 && dims[1] > 0) {
+        $(el).attr('width', dims[0]);
+        $(el).attr('height', dims[1]);
+      }
+      $(el).removeAttr('onclick').removeAttr('loading').removeAttr('class').removeAttr('data-img-info');
     });
 
     // 去掉空链接壳（保留内部内容）
