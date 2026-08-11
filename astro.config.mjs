@@ -98,16 +98,6 @@ function pipeline() {
       })
     },
 
-    // 处理不在 <p> 内的裸 <img>（如 4gamer 用 <br> 分隔的正文图片），转成居中的 figure
-    // 排除 picture（已转换的 figure 内部结构），避免二次转换
-    () => (tree) => {
-      visit(tree, 'element', (node, index, parent) => {
-        if (node.tagName === 'img' && parent && !['figure', 'p', 'picture'].includes(parent.tagName)) {
-          parent.children[index] = makeImageFigure(node);
-        }
-      })
-    },
-
     () => (tree) => {
       tree.children.forEach((node) => {
         if (node.type === "raw") {
