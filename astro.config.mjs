@@ -6,6 +6,83 @@ import sitemap from '@astrojs/sitemap';
 import { SITE_URL } from './src/consts';
 
 
+// 将 img 元素转换为居中的 figure/image 组件结构
+function makeImageFigure(img) {
+  let sign = md5(img.properties.src);
+  let data = (img.properties.alt || "").split("|");
+  let alt = data[0];
+  let size = "big";
+  if (data.length > 1) {
+    size = data[1];
+  }
+
+  let classes = ['image component image-fullbleed body-copy-wide nr-scroll-animation nr-scroll-animation--on'];
+  classes.push(`image-${size}`);
+
+  return {
+    type: 'element',
+    tagName: 'figure',
+    properties: { className: classes },
+    children: [
+      {
+        type: 'element',
+        tagName: 'div',
+        properties: { className: ['component-content'] },
+        children: [
+          {
+            type: 'element',
+            tagName: 'div',
+            properties: { className: ['image-sharesheet'] },
+            children: [
+              {
+                type: 'element',
+                tagName: 'div',
+                properties: { className: [`image image-load image-asset image-${sign}`], id: `lht${sign}` },
+                children: [
+                  {
+                    type: 'element',
+                    tagName: 'picture',
+                    properties: { className: ['picture'] },
+                    children: [
+                      {
+                        type: 'element',
+                        tagName: 'img',
+                        properties: {
+                          'data-src': img.properties.src,
+                          alt: alt,
+                          className: ['picture-image'],
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            type: 'element',
+            tagName: 'div',
+            properties: { className: ['image-description'] },
+            children: [
+              {
+                type: 'element',
+                tagName: 'div',
+                properties: { className: ['image-caption'] },
+                children: [
+                  {
+                    type: 'text',
+                    value: alt
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  };
+}
+
 // Rebuild HTML tree.
 function pipeline() {
   return [
@@ -14,77 +91,19 @@ function pipeline() {
       visit(tree, 'element', (node, index) => {
         if (node.tagName === 'p' && node.children[0].tagName === 'img') {
           node.tagName = 'figure';
-          
-          let img = node.children[0];
-          let sign = md5(img.properties.src);
-          let data = img.properties.alt.split("|");
-          let alt = data[0];
-          let size = "big";
-          if (data.length > 1) {
-            size = data[1];
-          }
+          let fig = makeImageFigure(node.children[0]);
+          node.properties = fig.properties;
+          node.children = fig.children;
+        }
+      })
+    },
 
-          let classes = ['image component image-fullbleed body-copy-wide nr-scroll-animation nr-scroll-animation--on'];
-          classes.push(`image-${size}`);
-
-          node.properties.className = classes;
-          node.children = [
-            {
-              type: 'element',
-              tagName: 'div',
-              properties: { className: ['component-content'] },
-              children: [
-                {
-                  type: 'element',
-                  tagName: 'div',
-                  properties: { className: ['image-sharesheet'] },
-                  children: [
-                    {
-                      type: 'element',
-                      tagName: 'div',
-                      properties: { className: [`image image-load image-asset image-${sign}`], id: `lht${sign}` },
-                      children: [
-                        {
-                          type: 'element',
-                          tagName: 'picture',
-                          properties: { className: ['picture'] },
-                          children: [
-                            {
-                              type: 'element',
-                              tagName: 'img',
-                              properties: {
-                                'data-src': img.properties.src,
-                                alt: alt,
-                                className: ['picture-image'],
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  type: 'element',
-                  tagName: 'div',
-                  properties: { className: ['image-description'] },
-                  children: [
-                    {
-                      type: 'element',
-                      tagName: 'div',
-                      properties: { className: ['image-caption'] },
-                      children: [
-                        {
-                          type: 'text',
-                          value: alt
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
+    // 处理不在 <p> 内的裸 <img>（如 4gamer 用 <br> 分隔的正文图片），转成居中的 figure
+    // 排除 picture（已转换的 figure 内部结构），避免二次转换
+    () => (tree) => {
+      visit(tree, 'element', (node, index, parent) => {
+        if (node.tagName === 'img' && parent && !['figure', 'p', 'picture'].includes(parent.tagName)) {
+          parent.children[index] = makeImageFigure(node);
         }
       })
     },

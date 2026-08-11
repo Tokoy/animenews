@@ -7410,3 +7410,12 @@ header{
   }
 }
 
+
+/* 正文中的裸图片（不在 figure 组件内的 <img>，如 4gamer 抓取的文章）居中显示 */
+.pagebody-copy img:not(.picture-image),
+.component-content > img:not(.picture-image) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1em auto;
+}
