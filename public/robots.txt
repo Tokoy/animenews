@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://blog.ikeno.top/sitemap-index.xml
+Sitemap: https://news.ikeno.top/sitemap-index.xml

@@ -17,6 +17,9 @@ pnpm-debug.log*
 .env
 .env.production
 
+# logs
+*.log
+
 # macOS-specific files
 .DS_Store
 .vercel

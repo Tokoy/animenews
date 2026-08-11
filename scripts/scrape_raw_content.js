@@ -77,14 +77,17 @@ function createRawMarkdown(article) {
   const pubDate = moment(article.pubDate).toISOString();
   const timestamp = moment().format('YYYYMMDD_HHmmss');
   const slug = `${timestamp}_${Math.random().toString(36).substring(2, 10)}`;
+
+  // 转义 frontmatter 中的单引号，避免破坏 YAML
+  const esc = (s) => String(s || '').replace(/'/g, "\\'");
   
   // 创建基础的markdown模板
   const markdown = `---
 layout: '../../layouts/MarkdownPost.astro'
-title: '${article.title}'
+title: '${esc(article.title)}'
 pubDate: ${pubDate}
-description: '${article.description}'
-author: '${article.author}'
+description: '${esc(article.description)}'
+author: '${esc(article.author)}'
 cover:
   url: '${article.cover}'
   square: '${article.cover}'
@@ -124,6 +127,23 @@ function saveArticleToFile(articleData) {
 }
 
 /**
+ * 检查文章是否已抓取过（按原文链接去重）
+ */
+function isArticleAlreadyScraped(link) {
+  const postsDir = 'src/pages/posts/';
+  if (!fs.existsSync(postsDir)) return false;
+  const files = fs.readdirSync(postsDir).filter(f => f.endsWith('.md'));
+  for (const file of files) {
+    try {
+      const content = fs.readFileSync(postsDir + file, 'utf8');
+      // 已抓取文章末尾都带 > [原文地址](link)，也兼容旧格式
+      if (content.includes(link)) return true;
+    } catch (e) { /* skip */ }
+  }
+  return false;
+}
+
+/**
  * 主函数 - 抓取最新文章
  */
 async function scrapeLatestArticles(limit = 3) {
@@ -132,7 +152,7 @@ async function scrapeLatestArticles(limit = 3) {
   
   if (!articles || articles.length === 0) {
     console.log('没有获取到文章');
-    return;
+    return 0;
   }
   
   console.log(`获取到 ${articles.length} 篇文章，正在处理最新 ${limit} 篇...`);
@@ -140,7 +160,13 @@ async function scrapeLatestArticles(limit = 3) {
   let processedCount = 0;
   for (let i = 0; i < Math.min(limit, articles.length); i++) {
     console.log(`处理第 ${i+1}/${Math.min(limit, articles.length)} 篇文章...`);
-    
+
+    // 去重：跳过已抓取过的文章
+    if (isArticleAlreadyScraped(articles[i].link)) {
+      console.log(`跳过（已存在）: ${articles[i].title}`);
+      continue;
+    }
+
     const articleData = await scrapeArticleContent(articles[i]);
     if (articleData) {
       const markdownData = createRawMarkdown(articleData);
