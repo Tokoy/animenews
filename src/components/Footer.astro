@@ -5,6 +5,8 @@ const { pathname } = Astro.url;
 import { SITE_NAME } from "../consts";
 const date = new Date();
 const year = date.getFullYear();
+const shareUrl = `${SITE_URL}${pathname}`;
+const shareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(SITE_TITLE)}&url=${encodeURIComponent(shareUrl)}&hashtags=animenews`;
 ---
 <div class:list={["footer-main", { "footer-dark": theme === "dark" }]}>
   <div class="content-body footer-wraper">
@@ -13,17 +15,17 @@ const year = date.getFullYear();
         <div class="foot-nav-items">
           <div class="item">
             <div class="item-title">邮箱</div>
-            <a href="/about"><img src="/static/images/icons8-gmail1.svg" width="30px" border-radius="50%"></a>
+            <a href="/about" aria-label="联系邮箱"><img src="/static/images/icons8-gmail1.svg" width="30" height="30" alt="邮箱" loading="lazy"></a>
           </div>
 
           <div class="item community">
             <div class="item-title">名片</div>
-            <a href="https://the.top/ikeno"><img src="/static/images/mp.png" width="30px" border-radius="50%"></a>
+            <a href="https://the.top/ikeno" target="_blank" rel="noopener noreferrer" aria-label="个人名片"><img src="/static/images/mp.png" width="30" height="30" alt="个人名片" loading="lazy"></a>
           </div>
 
           <div class="item resources">
             <div class="item-title">分享</div>
-            <button class="button" data-sharer="twitter" data-title={SITE_TITLE} data-hashtags="animenews" data-url={`${SITE_URL}${pathname}`}><img src="/static/images/icons8-twitter.svg" width="35px" border-radius="50%"></button>
+            <a class="button" href={shareHref} target="_blank" rel="noopener noreferrer" aria-label="分享到 X（Twitter）"><img src="/static/images/icons8-twitter.svg" width="35" height="35" alt="分享到 X" loading="lazy"></a>
           </div>
         </div>
       </div>

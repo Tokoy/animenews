@@ -49,6 +49,7 @@ function makeImageFigure(img) {
                         tagName: 'img',
                         properties: {
                           'data-src': img.properties.src,
+                          'data-sign': sign,
                           alt: alt,
                           className: ['picture-image'],
                         }
@@ -89,7 +90,7 @@ function pipeline() {
 
     () => (tree) => {
       visit(tree, 'element', (node, index) => {
-        if (node.tagName === 'p' && node.children[0].tagName === 'img') {
+        if (node.tagName === 'p' && node.children && node.children.length && node.children[0].tagName === 'img') {
           node.tagName = 'figure';
           let fig = makeImageFigure(node.children[0]);
           node.properties = fig.properties;

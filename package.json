@@ -16,20 +16,14 @@
         "astro": "^2.0.11",
         "axios": "^1.13.4",
         "dotenv": "^16.0.3",
-        "express": "^4.18.2",
         "fast-xml-parser": "^4.2.2",
         "md5": "^2.3.0",
         "moment": "^2.29.4",
-        "openai": "^3.2.1",
-        "rehype": "^12.0.1",
         "sakana-widget": "^2.6.0",
-        "sentence-splitter": "^4.2.1",
         "twikoo": "^1.6.16",
-        "typescript": "^5.0.4",
         "unist-util-visit": "^4.1.2"
     },
     "devDependencies": {
-        "@types/node": "^18.15.3",
         "cheerio": "^1.0.0-rc.12"
     }
 }

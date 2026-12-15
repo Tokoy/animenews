@@ -66,19 +66,41 @@ const dateFormated = formatDate(pubDate);
         </article>
       </section>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/sharer.js@latest/sharer.min.js"></script>
-    <!-- twikoo -->
-    <script>
-      import twikoo from "twikoo";
-      twikoo({
-        envId: "https://anime.ikeno.top", // your environment ID or url
-        el: "#tcomment", // the container ID which will show the comment
-        //lang: "en-GB", // language for the comment template. for the full list, refer to https://github.com/imaegoo/twikoo/blob/main/src/client/utils/i18n/index.js
-      }).then(() => {
-        console.log("comment loading success");
-      });
-    </script>
+    <!-- twikoo：滚动到评论区附近时再加载 -->
     <div id="tcomment"></div>
+    <script>
+      const commentEl = document.getElementById("tcomment");
+      if (commentEl) {
+        let started = false;
+        const loadComments = async () => {
+          if (started) return;
+          started = true;
+          try {
+            const { default: twikoo } = await import("twikoo");
+            await twikoo({
+              envId: "https://anime.ikeno.top", // your environment ID or url
+              el: "#tcomment", // the container ID which will show the comment
+            });
+          } catch (e) {
+            console.error("comment loading failed", e);
+          }
+        };
+        if ("IntersectionObserver" in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting)) {
+                io.disconnect();
+                loadComments();
+              }
+            },
+            { rootMargin: "300px 0px" }
+          );
+          io.observe(commentEl);
+        } else {
+          loadComments();
+        }
+      }
+    </script>
     <Footer />
     <script is:inline>
       var script = document.createElement("script");

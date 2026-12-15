@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArchivePostList from "../layouts/ArchivePostList.astro";
 const allPosts = await Astro.glob(`./posts/*.md`);
-const tags = ["动画","游戏","新闻"];
+const tags = ["动漫资讯", "游戏资讯"];
 const posts:any = [];
 
 tags.forEach((tag) => {

@@ -12,7 +12,8 @@ const fs = require('fs');
 function pushToGitHub() {
   return new Promise((resolve, reject) => {
     console.log('正在推送更改到GitHub...');
-    const cmd = 'git add . && git commit -m "feat: 更新动漫与游戏新闻文章" && (git push origin main || git push ssh://git@ssh.github.com:443/Tokoy/animenews.git main || GIT_SSH_COMMAND="ssh -o HostName=140.82.112.35 -o HostKeyAlias=ssh.github.com -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15" git push ssh://git@ssh.github.com:443/Tokoy/animenews.git main)';
+    // 只暂存文章目录，避免把本地其他改动一并提交；没有新文章时跳过 commit
+    const cmd = 'git add src/pages/posts && (git diff --cached --quiet || git commit -m "feat: 更新动漫与游戏新闻文章") && (git push origin main || git push ssh://git@ssh.github.com:443/Tokoy/animenews.git main || GIT_SSH_COMMAND="ssh -o HostName=140.82.112.35 -o HostKeyAlias=ssh.github.com -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15" git push ssh://git@ssh.github.com:443/Tokoy/animenews.git main)';
     exec(cmd, { timeout: 180000, env: { ...process.env, GIT_SSH_COMMAND: process.env.GIT_SSH_COMMAND || 'ssh -o ConnectTimeout=15' } },
       (error, stdout, stderr) => {
         if (error) {

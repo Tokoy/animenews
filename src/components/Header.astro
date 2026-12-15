@@ -7,8 +7,29 @@ import Navigation from "./Navigation.astro";
   <div id="sakana-widget"></div>
   <script>
   import 'sakana-widget/lib/index.css';
-  import SakanaWidget from 'sakana-widget';
-  new SakanaWidget().mount('#sakana-widget');
+  const mountSakana = async () => {
+    const el = document.getElementById('sakana-widget');
+    if (!el || el.dataset.mounted) return;
+    el.dataset.mounted = '1';
+    try {
+      const { default: SakanaWidget } = await import('sakana-widget');
+      new SakanaWidget().mount(el);
+    } catch (e) {
+      console.error('sakana widget failed to load', e);
+    }
+  };
+  const scheduleSakana = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(mountSakana, { timeout: 3000 });
+    } else {
+      setTimeout(mountSakana, 800);
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scheduleSakana, { once: true });
+  } else {
+    scheduleSakana();
+  }
   </script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-X0PJWPH1VR"></script>

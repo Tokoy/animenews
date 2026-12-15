@@ -6,18 +6,57 @@ const moment = require('moment');
 
 require('dotenv').config();
 
+const POSTS_DIR = 'src/pages/posts/';
+let existingLinks = null;
+
+/**
+ * 带超时与重试的请求
+ */
+async function fetchWithRetry(url, options = {}, retries = 2) {
+  let lastError;
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      return await axios.get(url, { timeout: 20000, ...options });
+    } catch (error) {
+      lastError = error;
+      if (attempt < retries - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+    }
+  }
+  throw lastError;
+}
+
+/**
+ * 一次性扫描所有已有文章，建立原文链接索引（避免每篇文章都全量读文件）
+ */
+function buildExistingLinksIndex() {
+  existingLinks = new Set();
+  if (!fs.existsSync(POSTS_DIR)) return existingLinks;
+  for (const file of fs.readdirSync(POSTS_DIR)) {
+    if (!file.endsWith('.md')) continue;
+    try {
+      const content = fs.readFileSync(POSTS_DIR + file, 'utf8');
+      const match = content.match(/\[原文地址\]\(([^)]+)\)/);
+      if (match) existingLinks.add(match[1].trim());
+    } catch (e) { /* skip */ }
+  }
+  return existingLinks;
+}
+
 /**
  * 从RSS获取文章列表
  */
 async function getRssArticles() {
   const rssUrl = `${process.env.RSS_URL_JP}`;
   try {
-    const response = await axios.get(rssUrl);
+    const response = await fetchWithRetry(rssUrl);
     const parser = new XMLParser();
     const jsonData = parser.parse(response.data);
-    return jsonData.rss.channel.item; // 返回所有文章，不只是第一个
+    const items = jsonData.rss.channel.item;
+    return Array.isArray(items) ? items : [items]; // 返回所有文章，不只是第一个
   } catch (error) {
-    console.error('获取RSS失败:', error);
+    console.error('获取RSS失败:', error.message);
     return [];
   }
 }
@@ -27,7 +66,7 @@ async function getRssArticles() {
  */
 async function scrapeArticleContent(item) {
   try {
-    const response = await axios.get(item.link);
+    const response = await fetchWithRetry(item.link);
     const $ = cheerio.load(response.data);
 
     // 提取文章主体内容
@@ -114,7 +153,7 @@ ${article.body}
  * 保存文章到本地
  */
 function saveArticleToFile(articleData) {
-  const filePath = `src/pages/posts/${articleData.filename}`;
+  const filePath = `${POSTS_DIR}${articleData.filename}`;
   fs.writeFileSync(filePath, articleData.content);
   console.log(`已保存文章: ${filePath}`);
   
@@ -130,17 +169,8 @@ function saveArticleToFile(articleData) {
  * 检查文章是否已抓取过（按原文链接去重）
  */
 function isArticleAlreadyScraped(link) {
-  const postsDir = 'src/pages/posts/';
-  if (!fs.existsSync(postsDir)) return false;
-  const files = fs.readdirSync(postsDir).filter(f => f.endsWith('.md'));
-  for (const file of files) {
-    try {
-      const content = fs.readFileSync(postsDir + file, 'utf8');
-      // 已抓取文章末尾都带 > [原文地址](link)，也兼容旧格式
-      if (content.includes(link)) return true;
-    } catch (e) { /* skip */ }
-  }
-  return false;
+  if (!existingLinks) buildExistingLinksIndex();
+  return existingLinks.has(link);
 }
 
 /**
@@ -156,6 +186,8 @@ async function scrapeLatestArticles(limit = 3) {
   }
   
   console.log(`获取到 ${articles.length} 篇文章，正在处理最新 ${limit} 篇...`);
+
+  buildExistingLinksIndex();
   
   let processedCount = 0;
   for (let i = 0; i < Math.min(limit, articles.length); i++) {
@@ -171,6 +203,7 @@ async function scrapeLatestArticles(limit = 3) {
     if (articleData) {
       const markdownData = createRawMarkdown(articleData);
       saveArticleToFile(markdownData);
+      existingLinks.add(articleData.link);
       processedCount++;
       
       // 添加延迟避免请求过于频繁

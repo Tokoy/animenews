@@ -11,6 +11,43 @@ const { XMLParser } = require('fast-xml-parser');
 require('dotenv').config();
 
 const SITE_DOMAIN = 'https://www.4gamer.net';
+const POSTS_DIR = 'src/pages/posts/';
+let existingLinks = null;
+
+/**
+ * 带超时与重试的请求
+ */
+async function fetchWithRetry(url, options = {}, retries = 2) {
+  let lastError;
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      return await axios.get(url, { timeout: 30000, ...options });
+    } catch (error) {
+      lastError = error;
+      if (attempt < retries - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+    }
+  }
+  throw lastError;
+}
+
+/**
+ * 一次性扫描所有已有文章，建立原文链接索引
+ */
+function buildExistingLinksIndex() {
+  existingLinks = new Set();
+  if (!fs.existsSync(POSTS_DIR)) return existingLinks;
+  for (const file of fs.readdirSync(POSTS_DIR)) {
+    if (!file.endsWith('.md')) continue;
+    try {
+      const content = fs.readFileSync(POSTS_DIR + file, 'utf8');
+      const match = content.match(/\[原文地址\]\(([^)]+)\)/);
+      if (match) existingLinks.add(match[1].trim());
+    } catch (e) { /* skip */ }
+  }
+  return existingLinks;
+}
 
 /**
  * 获取 RSS 文章列表（4gamer 使用 RDF 1.0 格式）
@@ -18,7 +55,7 @@ const SITE_DOMAIN = 'https://www.4gamer.net';
 async function getRssArticles() {
   const rssUrl = process.env.RSS_URL_GAME_JP;
   try {
-    const response = await axios.get(rssUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' } });
+    const response = await fetchWithRetry(rssUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' } });
     const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' });
     const jsonData = parser.parse(response.data);
     const items = jsonData['rdf:RDF'].item;
@@ -34,9 +71,8 @@ async function getRssArticles() {
  */
 async function scrapeArticleContent(item) {
   try {
-    const response = await axios.get(item.link, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' },
-      timeout: 30000
+    const response = await fetchWithRetry(item.link, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' }
     });
     const $ = cheerio.load(response.data);
 
@@ -146,7 +182,7 @@ featured: false
  */
 function saveArticleToFile(articleData) {
   const filename = `game_${moment().format('YYYYMMDD_HHmmss')}_${Math.random().toString(36).substring(2, 10)}.md`;
-  const filePath = `src/pages/posts/${filename}`;
+  const filePath = `${POSTS_DIR}${filename}`;
   fs.writeFileSync(filePath, articleData);
   fs.writeFileSync(filePath + '.needs_translation', '');
   console.log(`已保存: ${filePath}`);
@@ -156,16 +192,8 @@ function saveArticleToFile(articleData) {
  * 按原文链接去重
  */
 function isArticleAlreadyScraped(link) {
-  const postsDir = 'src/pages/posts/';
-  if (!fs.existsSync(postsDir)) return false;
-  const files = fs.readdirSync(postsDir).filter(f => f.endsWith('.md'));
-  for (const file of files) {
-    try {
-      const content = fs.readFileSync(postsDir + file, 'utf8');
-      if (content.includes(link)) return true;
-    } catch (e) { /* skip */ }
-  }
-  return false;
+  if (!existingLinks) buildExistingLinksIndex();
+  return existingLinks.has(link);
 }
 
 /**
@@ -182,6 +210,8 @@ async function scrapeLatestArticles(limit = 3) {
 
   console.log(`获取到 ${articles.length} 篇文章，正在处理最新 ${limit} 篇...`);
 
+  buildExistingLinksIndex();
+
   let processedCount = 0;
   for (let i = 0; i < Math.min(limit, articles.length); i++) {
     console.log(`处理第 ${i + 1}/${Math.min(limit, articles.length)} 篇...`);
@@ -195,6 +225,7 @@ async function scrapeLatestArticles(limit = 3) {
     if (articleData && articleData.content) {
       const markdownData = createRawMarkdown(articleData);
       saveArticleToFile(markdownData);
+      existingLinks.add(articleData.link);
       processedCount++;
       await new Promise(resolve => setTimeout(resolve, 1500));
     } else {

@@ -22,10 +22,10 @@ import {SITE_EMAIL} from "../consts";
         <div class="tag-post-list">
           <ul>
             <li>
-              Github：<a href="https://github.com/Tokoy" target="_blank">Tokoy</a>
+              Github：<a href="https://github.com/Tokoy" target="_blank" rel="noopener noreferrer">Tokoy</a>
             </li>
             <li>
-              Email：<a class="email" target="_blank">{SITE_EMAIL}</a>
+              Email：<a class="email" href={`mailto:${SITE_EMAIL}`}>{SITE_EMAIL}</a>
             </li>
           </ul>
         </div>
