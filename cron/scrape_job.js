@@ -5,7 +5,8 @@
  * 用于cron定时执行文章抓取
  */
 
-const { scrapeLatestArticles } = require('../scripts/scrape_raw_content');
+const { scrapeLatestArticles: scrapeAnime } = require('../scripts/scrape_raw_content');
+const { scrapeLatestArticles: scrapeGame } = require('../scripts/scrape_game_content');
 const { pushToGitHub } = require('../scripts/main_crawler');
 
 async function runScrapeJob() {
@@ -13,11 +14,17 @@ async function runScrapeJob() {
   console.log(new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }));
 
   try {
-    // 抓取最新文章（不翻译）
-    const scrapedCount = await scrapeLatestArticles(3);
+    // 抓取最新文章（不翻译）：动漫新闻 + 游戏新闻
+    const animeCount = await scrapeAnime(3);
+    console.log(`✅ 动漫新闻抓取完成: ${animeCount} 篇文章`);
+
+    const gameCount = await scrapeGame(3);
+    console.log(`✅ 游戏新闻抓取完成: ${gameCount} 篇文章`);
+
+    const scrapedCount = animeCount + gameCount;
     
     if (scrapedCount > 0) {
-      console.log(`✅ 抓取完成: ${scrapedCount} 篇文章`);
+      console.log(`✅ 抓取完成: 共 ${scrapedCount} 篇文章（动漫 ${animeCount} + 游戏 ${gameCount}）`);
       
       // 推送到GitHub
       try {
