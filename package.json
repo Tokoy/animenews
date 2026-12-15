@@ -8,8 +8,7 @@
         "preview": "astro preview",
         "astro": "astro",
         "crawl": "node scripts/main_crawler.js full",
-        "scrape": "node scripts/main_crawler.js scrape-only",
-        "translate": "node scripts/main_crawler.js translate-only"
+        "scrape": "node scripts/main_crawler.js scrape-only"
     },
     "dependencies": {
         "@astrojs/rss": "^2.1.1",

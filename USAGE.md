@@ -58,10 +58,10 @@ npm run translate
 ### 5. 脚本位置
 
 - `/scripts/scrape_raw_content.js` - 内容抓取脚本
-- `/scripts/translate_articles.js` - 翻译脚本  
-- `/scripts/main_crawler.js` - 主控制脚本
+- `/scripts/main_crawler.js` - 主控制脚本（抓取 + 推送）
 - `/cron/scrape_job.js` - 独立的抓取任务脚本
-- `/cron/translate_job.js` - 独立的翻译任务脚本
+
+> 自动翻译已移除（原 NVIDIA 翻译脚本已删除），新抓取的文章由大模型后续人工翻译。
 
 ## 定时任务配置
 
