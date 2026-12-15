@@ -36,7 +36,7 @@ async function scrapeArticleContent(item) {
   try {
     const response = await axios.get(item.link, {
       headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' },
-      timeout: 15000
+      timeout: 30000
     });
     const $ = cheerio.load(response.data);
 
