@@ -2,19 +2,38 @@
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { SITE_TITLE, SITE_DESCRIPTION, SITE_LANG } from "../consts";
+import { SITE_DESCRIPTION, SITE_LANG } from "../consts";
 
-const { primaryTitle } = Astro.props;
-const title = primaryTitle ? `${primaryTitle}  -  ${SITE_TITLE}`  : SITE_TITLE;
+const { primaryTitle, description, frontmatter, image } = Astro.props;
+const title = primaryTitle ? `${primaryTitle} - Ike の News` : "Ike の News";
 ---
 
-<html class="js no-touch  progressive-image  no-reduced-motion progressive" lang={SITE_LANG} dir="ltr">
+<!doctype html>
+<html lang={SITE_LANG} dir="ltr" data-theme="newslight">
   <head>
-    <BaseHead title={title} description={SITE_DESCRIPTION} />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem("theme");
+          var theme =
+            saved === "newsdark" || saved === "newslight"
+              ? saved
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "newsdark"
+                : "newslight";
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {
+          document.documentElement.dataset.theme = "newslight";
+        }
+      })();
+    </script>
+    <BaseHead title={title} description={description || SITE_DESCRIPTION} frontmatter={frontmatter} image={image} />
   </head>
-  <body class="page-landing">
+  <body class="min-h-screen flex flex-col bg-base-100 text-base-content">
     <Header />
-    <slot />
+    <main class="flex-1">
+      <slot />
+    </main>
     <Footer />
   </body>
 </html>

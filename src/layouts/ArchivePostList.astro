@@ -1,17 +1,24 @@
 ---
-import { formatDateV2 } from "../utils";
+import { formatDateV2, getCategory } from "../utils";
 const { posts } = Astro.props;
-posts.sort((a, b) => Date.parse(b.frontmatter.pubDate) - Date.parse(a.frontmatter.pubDate));
+const sorted = [...posts].sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf());
 ---
 
-<ul>
+<ul class="divide-y divide-base-content/8">
   {
-    posts.map((post) => {
+    sorted.map((post) => {
+      const cat = getCategory(post.data.tags);
       return (
         <li>
-          <a href={post.url} class="tag_post-content">
-            <span class="tag-date">[{formatDateV2(post.frontmatter.pubDate)}]</span>
-            {post.frontmatter.title}
+          <a href={`/posts/${post.id}/`} class="group flex flex-col gap-1.5 py-4 sm:flex-row sm:items-baseline sm:gap-4">
+            <time datetime={new Date(post.data.pubDate).toISOString()} class="shrink-0 font-mono text-xs text-base-content/45 sm:w-24">
+              {formatDateV2(post.data.pubDate)}
+            </time>
+            <span class:list={["hidden sm:inline-flex cat-pill shrink-0", cat.key === "game" ? "cat-game" : "cat-anime"]}>{cat.label}</span>
+            <span class="flex-1 text-[0.975rem] font-medium leading-relaxed text-base-content/85 transition-colors group-hover:text-primary">
+              {post.data.title}
+            </span>
+            <span class="hidden shrink-0 text-base-content/30 transition-all group-hover:translate-x-0.5 group-hover:text-primary sm:inline" aria-hidden="true">→</span>
           </a>
         </li>
       );

@@ -11,7 +11,7 @@ const { XMLParser } = require('fast-xml-parser');
 require('dotenv').config();
 
 const SITE_DOMAIN = 'https://www.4gamer.net';
-const POSTS_DIR = 'src/pages/posts/';
+const POSTS_DIR = 'src/content/posts/';
 let existingLinks = null;
 
 /**
@@ -155,7 +155,6 @@ function createRawMarkdown(article) {
   const esc = (s) => String(s || '').replace(/'/g, "\\'");
 
   const markdown = `---
-layout: '../../layouts/MarkdownPost.astro'
 title: '${esc(article.title)}'
 pubDate: ${pubDate}
 description: '${esc(article.description)}'

@@ -10,7 +10,11 @@
 
 ## 脚本位置
 
-- `/Users/ike/Documents/animenews/cron/scrape_job.js` - 抓取任务脚本
+- `/Users/ike/Documents/animenews/cron/scrape_job.js` - 抓取任务脚本（抓取结果写入 `src/content/posts/`）
+
+## 环境要求
+
+- Node.js >= 22.23.4（Astro 7 要求），脚本使用 `/opt/homebrew/opt/node@24/bin/node` 运行。
 
 ## 配置方法
 

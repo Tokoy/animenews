@@ -1,0 +1,172 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/PostCard.astro";
+import { formatDate, getCategory, readingTime } from "../../utils";
+import { SITE_URL, SITE_TITLE } from "../../consts";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { data } = post;
+const cat = getCategory(data.tags);
+const minutes = readingTime(post.body || data.description);
+const allPosts = await getCollection("posts");
+const related = allPosts
+  .filter((p) => p.id !== post.id && getCategory(p.data.tags).key === cat.key)
+  .sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf())
+  .slice(0, 3);
+
+const shareText = encodeURIComponent(data.title);
+const shareUrl = encodeURIComponent(`${SITE_URL}/posts/${post.id}/`);
+const shareHref = `https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`;
+---
+
+<BaseLayout frontmatter={data}>
+  <article class="site-wrap pt-8 sm:pt-12">
+    <div class="mx-auto max-w-3xl">
+      <nav class="flex flex-wrap items-center gap-2 text-xs text-base-content/50" aria-label="面包屑">
+        <a href="/" class="transition-colors hover:text-primary">首页</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/tags/${cat.tag}/`} class="transition-colors hover:text-primary">{cat.label}</a>
+        <span aria-hidden="true">/</span>
+        <span class="truncate text-base-content/40">正文</span>
+      </nav>
+
+      <header class="rise mt-5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class:list={["cat-pill", cat.key === "game" ? "cat-game" : "cat-anime"]}>{cat.label}</span>
+          <span class="text-xs text-base-content/45">约 {minutes} 分钟阅读</span>
+        </div>
+
+        <h1 class="mt-4 font-display text-[1.75rem] font-bold leading-[1.28] tracking-tight text-base-content sm:text-4xl sm:leading-[1.22]">
+          {data.title}
+        </h1>
+
+        {
+          data.description && (
+            <p class="mt-4 text-base leading-relaxed text-base-content/60 sm:text-[1.05rem]">
+              {data.description}
+            </p>
+          )
+        }
+
+        <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-base-content/8 py-4 text-sm text-base-content/60">
+          <div class="flex items-center gap-2">
+            <span class="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-primary/15 to-secondary/15 text-xs font-bold text-primary" aria-hidden="true">
+              {data.author.slice(0, 1)}
+            </span>
+            <span class="font-medium text-base-content/80">{data.author}</span>
+          </div>
+          <span class="hidden h-4 w-px bg-base-content/10 sm:block" aria-hidden="true"></span>
+          <time datetime={new Date(data.pubDate).toISOString()}>{formatDate(data.pubDate)}</time>
+          <span class="hidden h-4 w-px bg-base-content/10 sm:block" aria-hidden="true"></span>
+          <a
+            href={shareHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ml-auto inline-flex items-center gap-1.5 rounded-full border border-base-content/10 px-3 py-1 text-xs font-medium text-base-content/60 transition-colors hover:border-primary/30 hover:text-primary"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+            </svg>
+            分享到 X
+          </a>
+        </div>
+      </header>
+
+      <div class="post-body mt-8">
+        <Content />
+      </div>
+
+      <!-- 标签与版权 -->
+      <footer class="mt-12 space-y-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-widest text-base-content/40">Tags</span>
+          {
+            data.tags.map((tag) => (
+              <a href={`/tags/${tag}/`} class="badge badge-lg border-base-content/10 bg-base-100 px-3 text-xs text-base-content/65 transition-colors hover:border-primary/30 hover:text-primary">
+                #{tag}
+              </a>
+            ))
+          }
+        </div>
+
+        <div class="rounded-2xl border border-base-content/8 bg-base-200/50 p-5 text-xs leading-relaxed text-base-content/55">
+          <p>
+            本文由 <span class="font-medium text-base-content/75">{SITE_TITLE}</span> 翻译整理，原文版权归原作者及原媒体所有，转载请注明出处。
+          </p>
+          <p class="mt-1.5">
+            原文链接见正文末尾「原文地址」，作者：{data.author} · 发表于 {formatDate(data.pubDate)}。
+          </p>
+        </div>
+      </footer>
+    </div>
+  </article>
+
+  <!-- 相关阅读 -->
+  {
+    related.length > 0 && (
+      <section class="site-wrap mt-16">
+        <div class="mx-auto max-w-3xl">
+          <div class="mb-5 flex items-end justify-between">
+            <h2 class="font-display text-xl font-bold tracking-tight">相关阅读</h2>
+            <a href={`/tags/${cat.tag}/`} class="text-sm text-base-content/50 transition-colors hover:text-primary">更多{cat.label}资讯 →</a>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-3">
+            {related.map((item) => <PostCard post={item} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 评论：滚动到附近时再加载 twikoo -->
+  <section class="site-wrap mt-16">
+    <div class="mx-auto max-w-3xl">
+      <h2 class="mb-5 font-display text-xl font-bold tracking-tight">评论</h2>
+      <div id="tcomment" class="min-h-24"></div>
+    </div>
+  </section>
+
+  <script>
+    const commentEl = document.getElementById("tcomment");
+    if (commentEl) {
+      let started = false;
+      const loadComments = async () => {
+        if (started) return;
+        started = true;
+        try {
+          const { default: twikoo } = await import("twikoo");
+          await twikoo({
+            envId: "https://anime.ikeno.top",
+            el: "#tcomment",
+          });
+        } catch (e) {
+          console.error("comment loading failed", e);
+        }
+      };
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              io.disconnect();
+              loadComments();
+            }
+          },
+          { rootMargin: "300px 0px" }
+        );
+        io.observe(commentEl);
+      } else {
+        loadComments();
+      }
+    }
+  </script>
+</BaseLayout>

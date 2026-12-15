@@ -1,15 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ArchivePostList from "../layouts/ArchivePostList.astro";
 ---
 
-<BaseLayout primaryTitle="404 Not Found">
-  <section class="archive">
-    <div class="section-content section-tag">
-      <div class="archive-tag">
-        <h2 class="tag-header">404 Not Found</h2>
-        <div class="tag-post-list">来到了一片虚无空间，这里什么都没有。</div>
-      </div>
+<BaseLayout primaryTitle="404 Not Found" description="页面不存在">
+  <section class="site-wrap flex min-h-[55vh] flex-col items-center justify-center py-20 text-center">
+    <div class="font-display text-7xl font-black tracking-tight text-primary/20 sm:text-8xl">404</div>
+    <h1 class="mt-4 font-display text-2xl font-bold tracking-tight">来到了一片虚无空间</h1>
+    <p class="mt-3 max-w-sm text-sm leading-relaxed text-base-content/55">这里什么都没有，也许文章已经被搬走了，或者链接输错了。</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="/" class="btn btn-primary rounded-full px-6">返回首页</a>
+      <a href="/archive/" class="btn rounded-full border-base-content/10 bg-base-100 px-6">查看归档</a>
     </div>
   </section>
 </BaseLayout>

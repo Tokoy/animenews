@@ -1,40 +1,79 @@
 ---
-import { SITE_TITLE,SITE_URL} from "../consts";
-const { theme } = Astro.props;
+import { SITE_TITLE, SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "../consts";
 const { pathname } = Astro.url;
-import { SITE_NAME } from "../consts";
 const date = new Date();
 const year = date.getFullYear();
 const shareUrl = `${SITE_URL}${pathname}`;
 const shareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(SITE_TITLE)}&url=${encodeURIComponent(shareUrl)}&hashtags=animenews`;
+const links = [
+  { href: "/", label: "首页" },
+  { href: "/tags/动漫资讯/", label: "动漫资讯" },
+  { href: "/tags/游戏资讯/", label: "游戏资讯" },
+  { href: "/archive/", label: "归档" },
+  { href: "/about/", label: "关于" },
+  { href: "/rss.xml", label: "RSS" },
+];
 ---
-<div class:list={["footer-main", { "footer-dark": theme === "dark" }]}>
-  <div class="content-body footer-wraper">
-    <div class="footer-box">
-      <div class="foot-nav">
-        <div class="foot-nav-items">
-          <div class="item">
-            <div class="item-title">邮箱</div>
-            <a href="/about" aria-label="联系邮箱"><img src="/static/images/icons8-gmail1.svg" width="30" height="30" alt="邮箱" loading="lazy"></a>
-          </div>
 
-          <div class="item community">
-            <div class="item-title">名片</div>
-            <a href="https://the.top/ikeno" target="_blank" rel="noopener noreferrer" aria-label="个人名片"><img src="/static/images/mp.png" width="30" height="30" alt="个人名片" loading="lazy"></a>
-          </div>
-
-          <div class="item resources">
-            <div class="item-title">分享</div>
-            <a class="button" href={shareHref} target="_blank" rel="noopener noreferrer" aria-label="分享到 X（Twitter）"><img src="/static/images/icons8-twitter.svg" width="35" height="35" alt="分享到 X" loading="lazy"></a>
-          </div>
-        </div>
+<footer class="mt-20 border-t border-base-content/8 bg-base-200/40">
+  <div class="site-wrap py-12">
+    <div class="grid gap-10 md:grid-cols-[1.4fr_1fr]">
+      <div>
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <span class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-content">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+          </span>
+          <span class="font-display text-base font-bold tracking-tight">{SITE_TITLE}</span>
+        </a>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-base-content/60">
+          {SITE_DESCRIPTION}
+        </p>
+        <p class="mt-3 text-xs text-base-content/40">
+          内容版权归原作者及原媒体所有，本站仅作中文翻译与资讯聚合。
+        </p>
       </div>
-      <div class="bottom">
-        <div class="copyright">
-          &copy; {`2023-${year}  ${SITE_NAME}`} 
-          <a href="//github.com/austin2035/astro-air-blog">by Astro</a>
+
+      <div class="flex flex-col gap-5 sm:flex-row sm:justify-between">
+        <div>
+          <div class="mb-3 text-xs font-semibold uppercase tracking-widest text-base-content/40">导航</div>
+          <ul class="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
+            {
+              links.map((link) => (
+                <li>
+                  <a href={link.href} class="text-base-content/65 transition-colors hover:text-primary">{link.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <div class="mb-3 text-xs font-semibold uppercase tracking-widest text-base-content/40">分享</div>
+          <a
+            class="btn btn-sm rounded-full border-base-content/10 bg-base-100"
+            href={shareHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="分享到 X（Twitter）"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+            分享本站
+          </a>
         </div>
       </div>
     </div>
+
+    <div class="mt-10 flex flex-col gap-2 border-t border-base-content/8 pt-6 text-xs text-base-content/45 sm:flex-row sm:items-center sm:justify-between">
+      <div>&copy; {year} {SITE_NAME} · {SITE_TITLE}</div>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/Tokoy" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-primary">GitHub</a>
+        <a href="/rss.xml" class="transition-colors hover:text-primary">RSS</a>
+        <span>Powered by Astro</span>
+      </div>
+    </div>
   </div>
-</div>
+</footer>

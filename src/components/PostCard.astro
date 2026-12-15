@@ -1,0 +1,33 @@
+---
+import { formatDate, getCategory } from "../utils";
+
+const { post, eager = false } = Astro.props;
+const { data } = post;
+const cat = getCategory(data.tags);
+const href = `/posts/${post.id}/`;
+---
+
+<article class="group card-lift flex h-full flex-col overflow-hidden rounded-2xl border border-base-content/8 bg-base-100 shadow-sm">
+  <a href={href} class="relative block aspect-[16/10] overflow-hidden bg-base-200" tabindex="-1" aria-hidden="true">
+    <img
+      src={data.cover.url}
+      alt={data.title}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      class="cover-img h-full w-full object-cover"
+    />
+    <span class:list={["cat-pill absolute left-3 top-3 backdrop-blur", cat.key === "game" ? "cat-game" : "cat-anime"]}>
+      {cat.label}
+    </span>
+  </a>
+  <div class="flex flex-1 flex-col p-5">
+    <div class="mb-2 flex items-center gap-2 text-xs text-base-content/50">
+      <time datetime={new Date(data.pubDate).toISOString()}>{formatDate(data.pubDate)}</time>
+    </div>
+    <h3 class="font-display text-[1.05rem] font-bold leading-snug tracking-tight">
+      <a href={href} class="line-clamp-2 transition-colors group-hover:text-primary">{data.title}</a>
+    </h3>
+    {data.description && <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-base-content/60">{data.description}</p>}
+    <div class="mt-auto pt-4 text-xs font-medium text-base-content/40 transition-colors group-hover:text-primary">阅读全文 →</div>
+  </div>
+</article>

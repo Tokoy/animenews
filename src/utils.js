@@ -6,27 +6,34 @@ export function formatDate(dateString) {
   return year + " 年 " + month + " 月 " + day + " 日";
 }
 
-// debounce function
-export function debounce(fn, delay) {
-  let timer = null;
-  return function () {
-    let context = this;
-    let args = arguments;
-    clearTimeout(timer);
-    timer = setTimeout(function () {
-      fn.apply(context, args);
-    }, delay);
-  };
+export function formatDateV2(dateString) {
+  const d = new Date(dateString);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
 
+export function readingTime(text = "") {
+  // 去掉 HTML 标签、图片与链接地址后再估算，避免长 alt / URL 拉高阅读时长
+  const plain = String(text)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/https?:\/\/\S+/g, " ");
+  const cjk = (plain.match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length;
+  const words = (plain.match(/[A-Za-z0-9]+/g) || []).length;
+  return Math.max(1, Math.round(cjk / 420 + words / 300));
+}
 
-export function formatDateV2(date) {
-  // 创建一个Date对象
-  let d = new Date(date);
-  // 使用toLocaleString方法返回本地时间字符串
-  let localTime = d.toLocaleString("zh-CN", {year: "numeric", month: "2-digit", day: "2-digit"});
-  // 去掉字符串中的斜杠和空格
-  let formattedDate = localTime.replace(/\//g, "-").replace(/\s/g, "");
-  // 返回格式化后的日期
-  return formattedDate;
+export function getCategory(tags = []) {
+  const list = Array.isArray(tags) ? tags : [];
+  if (list.includes("游戏资讯") || list.includes("gamenews") || list.includes("game")) {
+    return { key: "game", label: "游戏", tag: "游戏资讯" };
+  }
+  return { key: "anime", label: "动漫", tag: "动漫资讯" };
+}
+
+export function postUrl(post) {
+  return `/posts/${post.id}/`;
 }

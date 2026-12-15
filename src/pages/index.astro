@@ -1,80 +1,158 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Tile from "../layouts/Tile.astro";
-import MoreTile from "../layouts/MoreTile.astro";
-const allPosts = await Astro.glob(`../pages/posts/*.md`);
-allPosts.sort((a, b) => Date.parse(b.frontmatter.pubDate) - Date.parse(a.frontmatter.pubDate));
+import PostCard from "../components/PostCard.astro";
+import { formatDate, getCategory, readingTime } from "../utils";
+
+const posts = (await getCollection("posts")).sort(
+  (a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf()
+);
+const total = posts.length;
+const animeCount = posts.filter((p) => getCategory(p.data.tags).key === "anime").length;
+const gameCount = total - animeCount;
+
+const featured = posts[0];
+const gridPosts = posts.slice(1, 5);
+const morePosts = posts.slice(5, 17);
+
+const heroCat = featured ? getCategory(featured.data.tags) : null;
+const heroMinutes = featured ? readingTime(featured.body) : 1;
 ---
 
-<BaseLayout>
-  <section class="everydayfeed">
-    <div class="section-content">
-      <h2 class="section-head">最新文章</h2>
-      <ul role="list" class="section-tiles">
-        {
-          // tile-hero
-          allPosts.slice(0, 1).map((post) => {
-            return (
-              <Tile title={post.frontmatter.title} href={post.url} date={post.frontmatter.pubDate} tags={post.frontmatter.tags} cover={post.frontmatter.cover.url} level="1" />
-            );
-          })
-        }
+<BaseLayout description="自动搬运并翻译的动漫、游戏资讯站：animeanime.jp 与 4Gamer.net 的中文精选。">
+  <!-- Hero -->
+  {
+    featured && (
+      <section class="site-wrap pt-8 pb-4 sm:pt-12">
+        <a
+          href={`/posts/${featured.id}/`}
+          class="group card-lift rise relative grid overflow-hidden rounded-3xl border border-base-content/8 bg-base-200/50 lg:grid-cols-[1.15fr_1fr]"
+        >
+          <div class="relative aspect-[16/10] overflow-hidden bg-base-200 lg:aspect-auto lg:min-h-[380px]">
+            <img
+              src={featured.data.cover.url}
+              alt={featured.data.title}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="cover-img absolute inset-0 h-full w-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-base-100/10"></div>
+            <div class="absolute left-4 top-4 flex items-center gap-2">
+              <span class="badge badge-sm border-0 bg-base-100/90 font-semibold text-base-content backdrop-blur">置顶精选</span>
+              <span class:list={["cat-pill backdrop-blur", heroCat.key === "game" ? "cat-game" : "cat-anime"]}>
+                {heroCat.label}
+              </span>
+            </div>
+          </div>
+          <div class="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+            <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/55">
+              <time datetime={new Date(featured.data.pubDate).toISOString()}>{formatDate(featured.data.pubDate)}</time>
+              <span class="h-1 w-1 rounded-full bg-base-content/25"></span>
+              <span>{featured.data.author}</span>
+              <span class="h-1 w-1 rounded-full bg-base-content/25"></span>
+              <span>约 {heroMinutes} 分钟阅读</span>
+            </div>
+            <h1 class="font-display text-2xl font-bold leading-tight tracking-tight text-base-content sm:text-3xl lg:text-[2.1rem]">
+              {featured.data.title}
+            </h1>
+            <p class="mt-4 line-clamp-3 text-[0.975rem] leading-relaxed text-base-content/65">
+              {featured.data.description}
+            </p>
+            <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              阅读全文
+              <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+            </div>
+          </div>
+        </a>
+      </section>
+    )
+  }
 
-        {
-          // tile-2up
-          allPosts.slice(1, 5).map((post) => {
-            return (
-              <Tile title={post.frontmatter.title} href={post.url} date={post.frontmatter.pubDate} tags={post.frontmatter.tags} cover={post.frontmatter.cover.url} level="2" />
-            );
-          })
-        }
-
-        {
-          // tile-3up
-          allPosts.slice(5, 20).map((post) => {
-            return (
-              <Tile title={post.frontmatter.title} href={post.url} date={post.frontmatter.pubDate} tags={post.frontmatter.tags} cover={post.frontmatter.cover.url} level="3" />
-            );
-          })
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class="more-from-newsroom">
-    <div class="section-content">
-      <h2 class="section-head">更多文章</h2>
-   
-
-      <ul role="list" class="section-tiles">
-
-        {
-          // tile-2up
-          allPosts.slice(20, 30).map((post) => {
-            return (
-              <MoreTile title={post.frontmatter.title} href={post.url} date={post.frontmatter.pubDate} tags={post.frontmatter.tags} cover={post.frontmatter.cover.url} />
-            );
-          })
-        }
-      </ul>
-      <div class="view-archive-wrapper">
-        <a href="/archive" class="cta-primary-light" data-analytics-region="router" data-analytics-title="view archive">阅读历史文章</a>
+  <!-- 分类入口 -->
+  <section class="site-wrap mt-8 grid gap-4 sm:grid-cols-2">
+    <a href="/tags/动漫资讯/" class="group card-lift flex items-center justify-between rounded-2xl border border-base-content/8 bg-gradient-to-br from-primary/8 to-transparent p-5">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-widest text-primary/80">Anime</div>
+        <div class="mt-1 font-display text-xl font-bold">动漫资讯</div>
+        <div class="mt-1 text-sm text-base-content/55">{animeCount} 篇 · 来自 animeanime.jp</div>
       </div>
-    </div>
+      <span class="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+    </a>
+    <a href="/tags/游戏资讯/" class="group card-lift flex items-center justify-between rounded-2xl border border-base-content/8 bg-gradient-to-br from-secondary/8 to-transparent p-5">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-widest text-secondary/85">Games</div>
+        <div class="mt-1 font-display text-xl font-bold">游戏资讯</div>
+        <div class="mt-1 text-sm text-base-content/55">{gameCount} 篇 · 来自 4Gamer.net</div>
+      </div>
+      <span class="grid h-10 w-10 place-items-center rounded-full bg-secondary/10 text-secondary transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+    </a>
   </section>
 
-  <script is:inline>
-    document.addEventListener("DOMContentLoaded", function () {
-      var script = document.createElement("script");
-      script.src = "/static/js/animation.js";
-      document.head.appendChild(script);
+  <!-- 最新文章 -->
+  {
+    gridPosts.length > 0 && (
+      <section class="site-wrap mt-12">
+        <div class="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <h2 class="font-display text-xl font-bold tracking-tight sm:text-2xl">最新文章</h2>
+            <p class="mt-1 text-sm text-base-content/50">动漫与游戏的新鲜事，持续更新中</p>
+          </div>
+          <a href="/archive/" class="hidden sm:inline-flex btn btn-ghost btn-sm rounded-full text-base-content/60">全部归档 →</a>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {gridPosts.map((post) => <PostCard post={post} />)}
+        </div>
+      </section>
+    )
+  }
 
-      script.onload = function () {
-        console.log("lazyload.js loaded");
-        // when layout is loaded, load the images
-        initImage();
-      };
-    });
-  </script>
+  <!-- 更多文章 -->
+  {
+    morePosts.length > 0 && (
+      <section class="site-wrap mt-14">
+        <div class="mb-6 flex items-end justify-between gap-4">
+          <h2 class="font-display text-xl font-bold tracking-tight sm:text-2xl">更多文章</h2>
+          <span class="text-xs text-base-content/40">共 {total} 篇</span>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          {morePosts.map((post) => {
+            const cat = getCategory(post.data.tags);
+            return (
+              <a
+                href={`/posts/${post.id}/`}
+                class="group card-lift flex items-center gap-4 rounded-2xl border border-base-content/8 bg-base-100 p-3 pr-5 shadow-sm"
+              >
+                <div class="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-base-200 sm:h-24 sm:w-36">
+                  <img
+                    src={post.data.cover.url}
+                    alt={post.data.title}
+                    loading="lazy"
+                    decoding="async"
+                    class="cover-img h-full w-full object-cover"
+                  />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="mb-1 flex items-center gap-2 text-xs text-base-content/50">
+                    <span class:list={["cat-pill", cat.key === "game" ? "cat-game" : "cat-anime"]}>{cat.label}</span>
+                    <time datetime={new Date(post.data.pubDate).toISOString()}>{formatDate(post.data.pubDate)}</time>
+                  </div>
+                  <h3 class="line-clamp-2 font-display text-[0.975rem] font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
+                    {post.data.title}
+                  </h3>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+        <div class="mt-8 flex justify-center">
+          <a href="/archive/" class="btn rounded-full border-base-content/10 bg-base-100 px-6 shadow-sm hover:border-primary/30 hover:text-primary">
+            阅读全部 {total} 篇文章 →
+          </a>
+        </div>
+      </section>
+    )
+  }
+
   <script defer src="/_vercel/insights/script.js"></script>
 </BaseLayout>

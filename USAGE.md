@@ -1,77 +1,59 @@
-# 动漫新闻爬虫使用说明
+# 使用说明
 
-## 功能概览
+## 技术栈
 
-本项目已修复并优化了原有的爬虫功能，解决了以下问题：
+- **Astro 7**（静态输出）+ `@astrojs/sitemap` + `@astrojs/rss`
+- **Tailwind CSS v4** + **DaisyUI v5**（自定义 `newslight` / `newsdark` 双主题，支持手动切换并记忆）
+- Markdown 内容集合：`src/content.config.ts` + `src/content/posts/`
+- 运行时按需加载：Twikoo 评论、sakana-widget 小鱼挂件
 
-1. **内容和排版问题** - 现在能正确抓取RSS中的guid链接内容，保留图片和文章格式
-2. **翻译功能分离** - 翻译功能现在作为独立任务运行，与抓取任务分离
+## 环境要求
 
-## 使用方法
+- Node.js **>= 22.23.4**（Astro 7 要求）
+- 首次使用执行 `npm install`
 
-### 1. 安装依赖
-
-```bash
-npm install
-```
-
-### 2. 环境配置
-
-创建 `.env` 文件并配置必要参数：
+## 环境变量（.env）
 
 ```env
-# RSS URL for Japanese Anime News
+# 动漫新闻 RSS（animeanime.jp）
 RSS_URL_JP=https://animeanime.jp/rss20/index.rdf
 
-# GitHub Configuration
+# 游戏新闻 RSS（4Gamer.net）
+RSS_URL_GAME_JP=https://www.4gamer.net/rss/index.xml
+
+# GitHub（可选，旧接口使用）
 GITHUB_ACCESS_TOKEN=your_github_token_here
 
-# AI API Configuration
-FREE_API_KEY=your_api_key_here
-FREE_API_BASE=https://api.openai.com/v1
-MODEL=gpt-3.5-turbo
+NODE_ENV=production
 ```
 
-### 3. 运行命令
+## 常用命令
 
-#### 完整流程（抓取 + 翻译 + 推送）
 ```bash
-npm run crawl
+npm run dev        # 本地开发
+npm run build      # 构建静态站点到 dist/
+npm run preview    # 预览构建产物
+npm run scrape     # 抓取最新动漫 + 游戏新闻（不推送）
+npm run crawl      # 抓取 + 提交并推送到 GitHub
 ```
 
-#### 仅抓取（不翻译）
-```bash
-npm run scrape
-```
+## 内容流程
 
-#### 仅翻译（翻译已存在的待翻译文件）
-```bash
-npm run translate
-```
+1. `scripts/scrape_raw_content.js` 抓取 animeanime.jp 最新 3 篇
+2. `scripts/scrape_game_content.js` 抓取 4Gamer.net 最新 3 篇
+3. 新文章以 Markdown 保存到 `src/content/posts/`，并生成 `.needs_translation` 标记
+4. 由大模型翻译正文、frontmatter 并移除标记文件
+5. 提交并推送到 GitHub，部署平台自动构建发布
 
-### 4. 文件标记系统
+## 目录说明
 
-- 新抓取的文章会自动生成 `.needs_translation` 标记文件
-- 翻译完成后，标记文件会被自动删除
-- 系统只翻译带有标记的文件
-
-### 5. 脚本位置
-
-- `/scripts/scrape_raw_content.js` - 内容抓取脚本
-- `/scripts/main_crawler.js` - 主控制脚本（抓取 + 推送）
-- `/cron/scrape_job.js` - 独立的抓取任务脚本
-
-> 自动翻译已移除（原 NVIDIA 翻译脚本已删除），新抓取的文章由大模型后续人工翻译。
-
-## 定时任务配置
-
-参见 `CRON_SETUP.md` 文件了解如何配置定时任务。
-
-## 特性
-
-- ✅ 保留原文图片和HTML格式
-- ✅ 正确解析RSS源内容
-- ✅ 分离的抓取和翻译流程
-- ✅ 自动推送到GitHub
-- ✅ 错误处理和重试机制
-- ✅ 日志记录
+- `src/content/posts/` — 全部文章（Markdown + frontmatter）
+- `src/pages/posts/[slug].astro` — 文章详情页
+- `src/pages/index.astro` — 首页（精选 + 最新 + 更多）
+- `src/pages/archive.astro` — 归档（按动漫/游戏分类 + 标签）
+- `src/pages/tags/[tag].astro` — 标签页
+- `src/pages/rss.xml.js` — RSS 输出
+- `src/styles/global.css` — 设计系统、主题与正文排版
+- `src/plugins/rehype-post-images.mjs` — Markdown 图片转 figure 的 rehype 插件
+- `scripts/` — 抓取与推送脚本
+- `cron/` — 定时任务入口（当前无系统 crontab，需要时手动运行或自行配置）

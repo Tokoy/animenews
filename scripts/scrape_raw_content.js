@@ -6,7 +6,7 @@ const moment = require('moment');
 
 require('dotenv').config();
 
-const POSTS_DIR = 'src/pages/posts/';
+const POSTS_DIR = 'src/content/posts/';
 let existingLinks = null;
 
 /**
@@ -122,7 +122,6 @@ function createRawMarkdown(article) {
   
   // 创建基础的markdown模板
   const markdown = `---
-layout: '../../layouts/MarkdownPost.astro'
 title: '${esc(article.title)}'
 pubDate: ${pubDate}
 description: '${esc(article.description)}'

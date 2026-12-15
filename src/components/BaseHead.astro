@@ -1,6 +1,5 @@
 ---
-// Import the global.css file here so that it is included on
-// all pages through the use of the <BaseHead /> component.
+// 全局样式（Tailwind v4 + DaisyUI v5）在所有页面通过 BaseHead 引入
 import "../styles/global.css";
 const { image = "/preview.png", frontmatter } = Astro.props;
 import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION, SITE_LANG, SITE_AUTHOR } from "../consts";
@@ -9,10 +8,10 @@ const { pathname } = Astro.url;
 const isPost = Boolean(frontmatter);
 const title = frontmatter
     ? `${frontmatter.title} - ${SITE_TITLE}`
-    : Astro.props.title;
+    : Astro.props.title || SITE_TITLE;
 const description = frontmatter
     ? frontmatter.description
-    : Astro.props.description;
+    : Astro.props.description || SITE_DESCRIPTION;
 const author = frontmatter ? frontmatter.author : SITE_AUTHOR;
 const tags = Array.isArray(frontmatter?.tags) ? frontmatter.tags : [];
 const cover =
@@ -25,6 +24,7 @@ const modifiedTime = frontmatter?.updatedDate ? new Date(frontmatter.updatedDate
 const canonicalUrl = new URL(pathname, SITE_URL).toString();
 const coverUrl = new URL(cover, SITE_URL).toString();
 const keywords = tags.length ? tags.join(",") : SITE_TITLE;
+const rssUrl = new URL("rss.xml", SITE_URL).toString();
 ---
 
 <!-- Global Metadata -->
@@ -35,6 +35,11 @@ const keywords = tags.length ? tags.join(",") : SITE_TITLE;
 />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#101218" media="(prefers-color-scheme: dark)" />
+
+<!-- RSS 自动发现 -->
+<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={rssUrl} />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalUrl} />
@@ -81,19 +86,6 @@ const keywords = tags.length ? tags.join(",") : SITE_TITLE;
 <meta name="title" content={title} />
 <meta name="description" content={description} />
 <meta name="keywords" content={keywords} />
-
-<!-- DIY Meta Tags -->
-{
-    frontmatter
-        ? frontmatter.meta
-            ? frontmatter.meta.map((elem) => {
-                  return (
-                  <meta name={elem.name} content={elem.content} />
-                  );
-              })
-            : ""
-        : ""
-}
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content={isPost ? "article" : "website"} />

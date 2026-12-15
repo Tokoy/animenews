@@ -1,6 +1,11 @@
 {
-    "name": "blog",
-    "version": "0.0.1",
+    "name": "animenews",
+    "version": "2.0.0",
+    "private": true,
+    "description": "动漫与游戏资讯中文翻译站（Astro 7 + Tailwind CSS v4 + DaisyUI v5）",
+    "engines": {
+        "node": ">=22.23.4"
+    },
     "scripts": {
         "dev": "astro dev",
         "start": "astro dev",
@@ -11,15 +16,18 @@
         "scrape": "node scripts/main_crawler.js scrape-only"
     },
     "dependencies": {
-        "@astrojs/rss": "^2.1.1",
-        "@astrojs/sitemap": "^1.2.1",
-        "astro": "^2.0.11",
+        "@astrojs/markdown-remark": "^7.4.0",
+        "@astrojs/rss": "^4.0.20",
+        "@astrojs/sitemap": "^3.7.8",
+        "@tailwindcss/vite": "^4.3.5",
+        "astro": "^7.5.1",
         "axios": "^1.13.4",
+        "daisyui": "^5.8.3",
         "dotenv": "^16.0.3",
         "fast-xml-parser": "^4.2.2",
-        "md5": "^2.3.0",
         "moment": "^2.29.4",
         "sakana-widget": "^2.6.0",
+        "tailwindcss": "^4.3.5",
         "twikoo": "^1.6.16",
         "unist-util-visit": "^4.1.2"
     },

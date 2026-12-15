@@ -1,28 +1,60 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArchivePostList from "../layouts/ArchivePostList.astro";
-const allPosts = await Astro.glob(`./posts/*.md`);
-const tags = ["动漫资讯", "游戏资讯"];
-const posts:any = [];
+import { getCategory } from "../utils";
 
-tags.forEach((tag) => {
-  let filteredPosts = allPosts.filter((post) => post.frontmatter.tags.includes(tag));
-  posts.push(filteredPosts);
-});
+const allPosts = await getCollection("posts");
+const categories = [
+  { key: "anime", label: "动漫资讯", tag: "动漫资讯", desc: "来自 animeanime.jp 的动画、漫画与周边情报" },
+  { key: "game", label: "游戏资讯", tag: "游戏资讯", desc: "来自 4Gamer.net 的游戏业界与新作动态" },
+];
+
+const groups = categories.map((c) => ({
+  ...c,
+  posts: allPosts.filter((post) => getCategory(post.data.tags).key === c.key),
+}));
+
+const tagCounts = {};
+for (const post of allPosts) {
+  for (const tag of post.data.tags) tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+}
+const tagList = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
 ---
 
-<BaseLayout primaryTitle="归档">
-  <section class="archive">
-    <div class="section-content section-tag">
+<BaseLayout primaryTitle="归档" description="全部动漫资讯与游戏资讯文章归档">
+  <section class="site-wrap pt-10 sm:pt-14">
+    <div class="rise">
+      <div class="text-xs font-semibold uppercase tracking-widest text-primary">Archive</div>
+      <h1 class="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">文章归档</h1>
+      <p class="mt-3 text-base-content/60">共 {allPosts.length} 篇文章 · 动漫 {groups[0].posts.length} 篇 · 游戏 {groups[1].posts.length} 篇</p>
+    </div>
+
+    <div class="mt-8 flex flex-wrap gap-2">
       {
-        tags.map((tag, index) => {
-          return (
-            <div class="archive-tag">
-              <h2 class="tag-header">{tag}</h2>
-              <div class="tag-post-list">{posts[index].length !== 0 ? <ArchivePostList posts={posts[index]} /> : <div class="no-posts">暂无文章</div>}</div>
+        tagList.map(([tag, count]) => (
+          <a href={`/tags/${tag}/`} class="badge badge-lg border-base-content/10 bg-base-100 px-3 py-3 text-xs font-medium text-base-content/65 transition-colors hover:border-primary/30 hover:text-primary">
+            #{tag} <span class="ml-1 text-base-content/35">{count}</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="mt-12 space-y-12">
+      {
+        groups.map((group) => (
+          <div class="rise-delay-1">
+            <div class="mb-2 flex items-center gap-3">
+              <span class:list={["h-6 w-1.5 rounded-full", group.key === "game" ? "bg-secondary" : "bg-primary"]}></span>
+              <h2 class="font-display text-xl font-bold tracking-tight sm:text-2xl">{group.label}</h2>
+              <span class="rounded-full bg-base-200 px-2.5 py-0.5 text-xs font-medium text-base-content/55">{group.posts.length}</span>
             </div>
-          );
-        })
+            <p class="mb-4 pl-4.5 text-sm text-base-content/50">{group.desc}</p>
+            <div class="rounded-2xl border border-base-content/8 bg-base-100 px-5 py-1 shadow-sm sm:px-6">
+              {group.posts.length !== 0 ? <ArchivePostList posts={group.posts} /> : <div class="py-8 text-center text-sm text-base-content/45">暂无文章</div>}
+            </div>
+          </div>
+        ))
       }
     </div>
   </section>

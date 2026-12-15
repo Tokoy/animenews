@@ -1,45 +1,45 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import {SITE_EMAIL} from "../consts";
+import { SITE_EMAIL } from "../consts";
 ---
 
-<BaseLayout primaryTitle="关于">
-  <section class="archive">
-    <div class="section-content section-tag">
-      <div class="archive-tag">
-        <h2 class="tag-header">关于我</h2>
-        <div class="tag-post-list">
-          <ul>
-            <li>宅宅</li>
-            <li>ACG</li>
+<BaseLayout primaryTitle="关于" description="关于 Ike の News">
+  <section class="site-wrap pt-10 sm:pt-14">
+    <div class="rise mx-auto max-w-3xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-primary">About</div>
+      <h1 class="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">关于本站</h1>
+      <p class="mt-4 text-base leading-relaxed text-base-content/65">
+        Ike の News 是一个个人兴趣向的资讯搬运站：自动抓取日本动漫媒体 animeanime.jp 与游戏媒体 4Gamer.net 的最新文章，再由大模型翻译成中文并保留原文链接与图片。
+      </p>
+
+      <div class="mt-10 grid gap-5 sm:grid-cols-2">
+        <div class="rounded-2xl border border-base-content/8 bg-base-100 p-6 shadow-sm">
+          <h2 class="font-display text-lg font-bold">关于我</h2>
+          <ul class="mt-3 space-y-1.5 text-sm leading-relaxed text-base-content/65">
+            <li>宅宅 / ACG 爱好者</li>
             <li>程序螈</li>
+            <li>日常折腾运维与股票</li>
+          </ul>
+        </div>
+        <div class="rounded-2xl border border-base-content/8 bg-base-100 p-6 shadow-sm">
+          <h2 class="font-display text-lg font-bold">交个朋友</h2>
+          <ul class="mt-3 space-y-2 text-sm text-base-content/65">
+            <li>GitHub：<a class="text-primary underline underline-offset-4" href="https://github.com/Tokoy" target="_blank" rel="noopener noreferrer">Tokoy</a></li>
+            <li>Email：<a class="text-primary underline underline-offset-4" href={`mailto:${SITE_EMAIL}`}>{SITE_EMAIL}</a></li>
+            <li>RSS：<a class="text-primary underline underline-offset-4" href="/rss.xml">订阅更新</a></li>
           </ul>
         </div>
       </div>
 
-      <div class="archive-tag">
-        <h2 class="tag-header">交个朋友</h2>
-        <div class="tag-post-list">
-          <ul>
-            <li>
-              Github：<a href="https://github.com/Tokoy" target="_blank" rel="noopener noreferrer">Tokoy</a>
-            </li>
-            <li>
-              Email：<a class="email" href={`mailto:${SITE_EMAIL}`}>{SITE_EMAIL}</a>
-            </li>
-          </ul>
-        </div>
+      <div class="mt-5 rounded-2xl border border-base-content/8 bg-gradient-to-br from-primary/8 to-transparent p-6">
+        <h2 class="font-display text-lg font-bold">随想</h2>
+        <p class="mt-2 text-sm leading-relaxed text-base-content/70">平凡的人过着平凡的一生，但有着不平凡的梦。</p>
       </div>
 
-      <div class="archive-tag">
-        <h2 class="tag-header">随想</h2>
-        <div class="tag-post-list">
-          <ul>
-            <li>平凡的人过着平凡的一生，但有着不平凡的梦。</li>
-          </ul>
-        </div>
+      <div class="mt-5 rounded-2xl border border-base-content/8 bg-base-100 p-6 text-sm leading-relaxed text-base-content/55 shadow-sm">
+        <h2 class="font-display text-base font-bold text-base-content">版权说明</h2>
+        <p class="mt-2">本站文章均为对原媒体公开报道的中文翻译，版权归原作者与原文媒体所有，每篇文章底部均附原文地址。如有侵权，请通过邮箱联系删除。</p>
       </div>
-
     </div>
   </section>
 </BaseLayout>

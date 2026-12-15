@@ -1,43 +1,116 @@
 ---
-import Navigation from "./Navigation.astro";
+import { SITE_TITLE } from "../consts";
+const { pathname } = Astro.url;
+const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+const links = [
+  { href: "/", label: "首页" },
+  { href: "/tags/动漫资讯/", label: "动漫" },
+  { href: "/tags/游戏资讯/", label: "游戏" },
+  { href: "/archive/", label: "归档" },
+  { href: "/about/", label: "关于" },
+];
 ---
 
-<header>
-  <Navigation />
-  <div id="sakana-widget"></div>
-  <script>
-  import 'sakana-widget/lib/index.css';
+<header class="site-header">
+  <div class="site-wrap">
+    <div class="flex h-16 items-center justify-between gap-4">
+      <a href="/" class="group flex items-center gap-2.5 min-w-0" aria-label={`${SITE_TITLE} 首页`}>
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-content shadow-lg shadow-primary/20 transition-transform duration-300 group-hover:scale-105">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            <path d="M9 8h7M9 12h5" />
+          </svg>
+        </span>
+        <span class="truncate font-display text-lg font-bold tracking-tight">{SITE_TITLE}</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-0.5" aria-label="主导航">
+        {
+          links.map((link) => (
+            <a href={link.href} class="nav-link" aria-current={isActive(link.href) ? "page" : undefined}>
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="flex items-center gap-1.5">
+        <a href="/rss.xml" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm btn-circle" aria-label="RSS 订阅" title="RSS 订阅">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true">
+            <path d="M4 11a9 9 0 0 1 9 9" />
+            <path d="M4 4a16 16 0 0 1 16 16" />
+            <circle cx="5" cy="19" r="1" fill="currentColor" />
+          </svg>
+        </a>
+        <button type="button" data-theme-toggle class="btn btn-ghost btn-sm btn-circle" aria-label="切换亮色/暗色主题" title="切换主题">
+          <svg class="icon-sun h-[18px] w-[18px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon h-[18px] w-[18px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端导航 -->
+    <nav class="md:hidden flex items-center gap-1 overflow-x-auto pb-2 -mx-1 px-1" aria-label="移动端导航">
+      {
+        links.map((link) => (
+          <a href={link.href} class="nav-link shrink-0" aria-current={isActive(link.href) ? "page" : undefined}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<div id="sakana-widget" aria-hidden="true"></div>
+
+<script>
+  // 主题切换
+  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "newsdark" ? "newslight" : "newsdark";
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+    });
+  });
+
+  // 空闲时再加载小鱼挂件，避免阻塞首屏
+  import "sakana-widget/lib/index.css";
   const mountSakana = async () => {
-    const el = document.getElementById('sakana-widget');
+    const el = document.getElementById("sakana-widget");
     if (!el || el.dataset.mounted) return;
-    el.dataset.mounted = '1';
+    el.dataset.mounted = "1";
     try {
-      const { default: SakanaWidget } = await import('sakana-widget');
+      const { default: SakanaWidget } = await import("sakana-widget");
       new SakanaWidget().mount(el);
     } catch (e) {
-      console.error('sakana widget failed to load', e);
+      console.error("sakana widget failed to load", e);
     }
   };
   const scheduleSakana = () => {
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(mountSakana, { timeout: 3000 });
-    } else {
-      setTimeout(mountSakana, 800);
-    }
+    if ("requestIdleCallback" in window) requestIdleCallback(mountSakana, { timeout: 3500 });
+    else setTimeout(mountSakana, 1200);
   };
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', scheduleSakana, { once: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", scheduleSakana, { once: true });
   } else {
     scheduleSakana();
   }
-  </script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X0PJWPH1VR"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
+</script>
 
-    gtag('config', 'G-X0PJWPH1VR');
-  </script>
-</header>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X0PJWPH1VR"></script>
+<script is:inline>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag("js", new Date());
+  gtag("config", "G-X0PJWPH1VR");
+</script>
