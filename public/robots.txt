@@ -1,4 +1,19 @@
 User-agent: *
 Allow: /
 
+# Anthropic / Claude crawlers, agents and coding tools are not welcome.
+# 以下 UA 全站禁止抓取（仅对遵守 robots.txt 的爬虫有效，硬拦截见 middleware.js 与 Cloudflare WAF 规则）
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Claude-Agent
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: anthropicbot
+User-agent: claude-code
+User-agent: claude-cli
+User-agent: claude-desktop
+User-agent: claude-mcp
+Disallow: /
+
 Sitemap: https://news.ikeno.top/sitemap-index.xml

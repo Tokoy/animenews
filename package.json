@@ -13,7 +13,8 @@
         "preview": "astro preview",
         "astro": "astro",
         "crawl": "node scripts/main_crawler.js full",
-        "scrape": "node scripts/main_crawler.js scrape-only"
+        "scrape": "node scripts/main_crawler.js scrape-only",
+        "sync:blocklist": "node scripts/sync_anthropic_blocklist.js"
     },
     "dependencies": {
         "@astrojs/markdown-remark": "^7.4.0",

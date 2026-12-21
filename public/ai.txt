@@ -1,0 +1,26 @@
+# ai.txt — AI 使用政策 / AI usage policy
+# 站点：https://news.ikeno.top
+
+License: All rights reserved（保留所有权利）
+
+# Anthropic, PBC 及其关联公司、Claude 系列模型、爬虫、代理与自动化工具
+# 未获授权访问、抓取、索引、缓存、训练、微调、蒸馏、评测或以任何方式使用本站内容。
+# Anthropic, PBC and its affiliates, the Claude family of models, crawlers,
+# agents and automated tooling have no permission to access, crawl, index,
+# cache, train on, fine-tune on, distill from, evaluate on, or otherwise use
+# any content on this site for any purpose.
+
+Disallow: ClaudeBot
+Disallow: Claude-SearchBot
+Disallow: Claude-User
+Disallow: Claude-Agent
+Disallow: anthropic-ai
+Disallow: Claude-Web
+Disallow: anthropicbot
+Disallow: claude-code
+Disallow: claude-cli
+Disallow: claude-desktop
+Disallow: claude-mcp
+
+TDM-Reservation: 1
+TDM-Policy: https://news.ikeno.top/ai.txt
