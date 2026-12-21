@@ -12,11 +12,17 @@ let existingLinks = null;
 /**
  * 带超时与重试的请求
  */
+const BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
 async function fetchWithRetry(url, options = {}, retries = 2) {
   let lastError;
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
-      return await axios.get(url, { timeout: 20000, ...options });
+      return await axios.get(url, {
+        timeout: 20000,
+        ...options,
+        headers: { 'User-Agent': BROWSER_UA, 'Accept-Language': 'ja,en;q=0.8', ...(options.headers || {}) },
+      });
     } catch (error) {
       lastError = error;
       if (attempt < retries - 1) {
